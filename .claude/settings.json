@@ -17,6 +17,12 @@
       "Bash(python3 herramientas/sanitizar_oferta.py:*)",
       "Bash(python herramientas/generar_reporte.py:*)",
       "Bash(python3 herramientas/generar_reporte.py:*)",
+      "Bash(python herramientas/buscar_ofertas.py:*)",
+      "Bash(python3 herramientas/buscar_ofertas.py:*)",
+      "Bash(python herramientas/exportar_pdf.py:*)",
+      "Bash(python3 herramientas/exportar_pdf.py:*)",
+      "Bash(python herramientas/auditar_documento.py:*)",
+      "Bash(python3 herramientas/auditar_documento.py:*)",
       "Bash(pdftotext:*)"
     ]
   }

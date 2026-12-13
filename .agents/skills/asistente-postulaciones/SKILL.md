@@ -20,12 +20,13 @@ Coordina el flujo completo de postulación leyendo siempre [PERFIL.md](../../../
    - Presentar tabla de veredicto y pedir confirmación antes de redactar documentos.
 2. **Adaptar CV:**
    - Derivar el identificador `<empresa>_<puesto>` en minúsculas y sin caracteres especiales.
-   - Seguir `04-plantillas-cv.md` y `02-estilo-redaccion.md` (Fórmula Google XYZ).
-   - Generar `cv/cv_<empresa>_<puesto>.html` (listo para imprimir a PDF) o `.tex` si el usuario prefiere LaTeX.
-   - Verificar extensión exacta (1 o 2 páginas) y capa de texto con `python3 herramientas/verificar_pdf.py`.
+   - Seguir `04-plantillas-cv.md` y `02-estilo-redaccion.md` (Fórmula Google XYZ + escritura natural).
+   - Generar `cv/cv_<empresa>_<puesto>.html` (o `.tex` si el usuario prefiere LaTeX).
+   - Auditar con `python3 herramientas/auditar_documento.py cv/cv_<empresa>_<puesto>.html --aviso <aviso>`.
+   - Exportar y validar PDF con `python3 herramientas/exportar_pdf.py cv/cv_<empresa>_<puesto>.html --max-paginas 2` (o `verificar_pdf.py`).
 3. **Redactar Carta y Formularios:**
    - Seguir `05-plantillas-cartas.md` y `02-estilo-redaccion.md` (cero clichés, hechos verificados de la empresa).
-   - Generar `cartas_presentacion/carta_<empresa>_<puesto>.html` (o `.md`) de 1 página exacta.
+   - Generar `cartas_presentacion/carta_<empresa>_<puesto>.html` (o `.md`) de 1 página exacta, auditar con `auditar_documento.py` y exportar con `--paginas-exactas 1`.
    - Si el portal pide campos libres, generar `documentos/postulaciones/<empresa>_<puesto>_formulario.txt` según `07-formularios-postulacion.md`.
 4. **Registrar Postulación:**
    - Agregar o actualizar la fila en `registro_postulaciones.csv` (`/resultado`) con estado `borrador` o `postulado`, sin tocar `buscador_empleos/empleos_vistos.json`.
