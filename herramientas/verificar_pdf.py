@@ -2,16 +2,17 @@
 """
 Validador de PDF y Capa de Texto ATS - Maldito ATS
 
-Verifica que el PDF del CV o Carta de Presentación generado por LaTeX contenga
-una capa de texto limpia, legible por sistemas ATS (Workday, Greenhouse, Lever, etc.).
+Verifica que el PDF del CV o Carta de Presentación contenga una capa de texto
+limpia, legible por sistemas ATS (Workday, Greenhouse, Lever, etc.).
 
 Uso:
-    python herramientas/verificar_pdf.py cv/cv_ejemplo.pdf
-    python herramientas/verificar_pdf.py cv/cv_ejemplo.pdf --volcar-texto cv/cv_ejemplo.txt
+    python3 herramientas/verificar_pdf.py cv/cv_ejemplo.pdf
+    python3 herramientas/verificar_pdf.py cv/cv_ejemplo.pdf --volcar-texto cv/cv_ejemplo.txt
 """
 
-import sys
 import argparse
+import subprocess
+import sys
 from pathlib import Path
 
 
@@ -22,9 +23,9 @@ def extraer_texto_pdf(ruta_pdf: Path) -> str:
         sys.exit(1)
 
     texto = ""
-    # Intentar con pypdf primero
     try:
         from pypdf import PdfReader
+
         lector = PdfReader(str(ruta_pdf))
         for pagina in lector.pages:
             t = pagina.extract_text()
@@ -33,11 +34,14 @@ def extraer_texto_pdf(ruta_pdf: Path) -> str:
     except ImportError:
         pass
 
-    # Si pypdf no está o dio vacío, intentar comando pdftotext
     if not texto.strip():
-        import subprocess
         try:
-            res = subprocess.run(["pdftotext", "-layout", "-enc", "UTF-8", str(ruta_pdf), "-"], capture_output=True, text=True, check=True)
+            res = subprocess.run(
+                ["pdftotext", "-layout", "-enc", "UTF-8", str(ruta_pdf), "-"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
             texto = res.stdout
         except Exception:
             pass
@@ -49,15 +53,17 @@ def validar_capa_texto(texto: str) -> list[str]:
     """Valida la calidad del texto extraído para ATS."""
     alertas = []
     if not texto.strip():
-        alertas.append("FALLO CRÍTICO: No se pudo extraer texto del PDF (el archivo podría ser una imagen escaneada o no tener capa de texto).")
+        alertas.append(
+            "FALLO CRÍTICO: No se pudo extraer texto del PDF (el archivo podría ser una imagen escaneada o no tener capa de texto)."
+        )
         return alertas
 
     if "(cid:" in texto:
-        alertas.append("ADVERTENCIA: Se detectaron caracteres no mapeados (cid:*), posibles fuentes LaTeX incompatibles.")
-    if "" in texto:
-        alertas.append("ADVERTENCIA: Se detectaron caracteres de reemplazo unicode ().")
-    
-    lineas = [l.strip() for l in texto.splitlines() if l.strip()]
+        alertas.append("ADVERTENCIA: Se detectaron caracteres no mapeados (cid:*), posibles fuentes incompatibles.")
+    if "\ufffd" in texto:
+        alertas.append("ADVERTENCIA: Se detectaron caracteres de reemplazo Unicode (\ufffd).")
+
+    lineas = [linea.strip() for linea in texto.splitlines() if linea.strip()]
     if len(lineas) < 10:
         alertas.append("ADVERTENCIA: El texto extraído tiene muy pocas líneas (< 10). Verifique el contenido del documento.")
 
@@ -73,7 +79,7 @@ def main():
     texto = extraer_texto_pdf(args.pdf)
     alertas = validar_capa_texto(texto)
 
-    if args.volcar-texto:
+    if args.volcar_texto:
         with open(args.volcar_texto, "w", encoding="utf-8") as f:
             f.write(texto)
         print(f"Texto extraído guardado en: {args.volcar_texto}")

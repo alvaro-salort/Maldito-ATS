@@ -2,11 +2,8 @@
 """
 Guardas de Seguridad y Privacidad - Maldito ATS
 
-Verifica que las reglas de protección de datos personales (.gitignore)
-y las configuraciones de seguridad del asistente estén activas y protegidas.
-
-Uso:
-    python herramientas/guardas_seguridad.py
+Verifica que las reglas de protección de datos personales en `.gitignore`
+estén activas para evitar publicar CVs, cartas o postulaciones reales.
 """
 
 import sys
@@ -17,11 +14,10 @@ ERRORES: list[str] = []
 
 REGLAS_GITIGNORE_REQUERIDAS = [
     "registro_postulaciones.csv",
-    "job_search_tracker.csv",
+    "reporte_postulaciones.html",
     "datos_salarios.json",
-    "salary_data.json",
-    "**/buscador_empleos/empleos_vistos.json",
-    "**/job_scraper/seen_jobs.json",
+    "buscador_empleos/empleos_vistos.json",
+    "investigacion_empresas/*.json",
     "documentos/cv/*",
     "documentos/titulos/*",
     "cv/cv_*.*",
@@ -31,6 +27,7 @@ REGLAS_GITIGNORE_REQUERIDAS = [
 
 def verificar_gitignore():
     """Verifica que .gitignore contenga todas las reglas de privacidad obligatorias."""
+    ERRORES.clear()
     archivo_gitignore = RAIZ / ".gitignore"
     if not archivo_gitignore.exists():
         ERRORES.append("No se encontró el archivo .gitignore en la raíz del repositorio.")

@@ -1,18 +1,22 @@
 import unittest
-from pathlib import Path
-from herramientas.validar_skills import validar_skill_md, ERRORES, RAIZ
+from herramientas.validar_skills import RAIZ, validar_comando_md, validar_skill_md
 
 
 class TestValidarSkills(unittest.TestCase):
-    def setUp(self):
-        ERRORES.clear()
+    def test_todas_las_skills_y_comandos_validos(self):
+        archivos_skill = sorted(RAIZ.glob(".agents/skills/*/SKILL.md"))
+        archivos_comando = sorted(RAIZ.glob(".claude/commands/*.md"))
 
-    def test_todas_las_skills_tienen_frontmatter_valido(self):
-        archivos_skill = list(RAIZ.glob(".agents/skills/**/SKILL.md")) + list(RAIZ.glob(".claude/skills/**/SKILL.md"))
-        self.assertGreater(len(archivos_skill), 0, "No se encontraron skills para validar")
+        self.assertEqual(len(archivos_skill), 12)
+        self.assertEqual(len(archivos_comando), 11)
+
+        errores: list[str] = []
         for skill in archivos_skill:
-            validar_skill_md(skill)
-        self.assertEqual(len(ERRORES), 0, f"Errores en validación de skills: {ERRORES}")
+            validar_skill_md(skill, errores)
+        for comando in archivos_comando:
+            validar_comando_md(comando, errores)
+
+        self.assertEqual(errores, [], f"Errores de validación: {errores}")
 
 
 if __name__ == "__main__":

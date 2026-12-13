@@ -10,35 +10,51 @@ class TestEstructuraArchivos(unittest.TestCase):
             "README.md",
             "INICIO_RAPIDO.md",
             "HISTORIAL_CAMBIOS.md",
+            "PERFIL.md",
             "OPENCODE.md",
             "AGENTS.md",
             "CLAUDE.md",
             ".gitignore",
+            "requirements.txt",
         ]
         for archivo in archivos_esperados:
             self.assertTrue((RAIZ / archivo).exists(), f"Falta el archivo principal {archivo}")
 
-    def test_directorios_en_espanol(self):
-        directorios_esperados = [
-            "cv",
-            "cartas_presentacion",
-            "plantillas",
-            "herramientas",
-            "documentos",
+    def test_directorios_y_plantillas_unificadas(self):
+        rutas_esperadas = [
+            "cv/plantilla_cv.html",
+            "cartas_presentacion/plantilla_carta.html",
+            "cartas_presentacion/carta_ejemplo.md",
+            "plantillas/README.md",
+            "herramientas/README.md",
+            "documentos/cv",
             "buscador_empleos",
             "investigacion_empresas",
             "capacitacion",
             "pruebas",
             ".agents/skills",
-            ".opencode/commands",
             ".claude/commands",
-            ".claude/skills",
         ]
-        for directorio in directorios_esperados:
-            self.assertTrue((RAIZ / directorio).is_dir(), f"Falta el directorio {directorio}")
+        for ruta in rutas_esperadas:
+            self.assertTrue((RAIZ / ruta).exists(), f"Falta la ruta esperada {ruta}")
 
-    def test_skills_regionales_existen(self):
+    def test_sin_duplicados_eliminados(self):
+        rutas_eliminadas = [
+            ".opencode",
+            ".claude/skills",
+            "cartas_presentacion/OpenFonts",
+            "cv/main_example.tex",
+            "herramientas/renombrar_proyecto.py",
+            "herramientas/control_versiones.py",
+        ]
+        for ruta in rutas_eliminadas:
+            self.assertFalse((RAIZ / ruta).exists(), f"No debería existir {ruta}")
+
+    def test_skills_unificadas_existen(self):
         skills_esperadas = [
+            "asistente-postulaciones",
+            "buscador-empleos",
+            "capacitacion",
             "busqueda-linkedin",
             "busqueda-bumeran",
             "busqueda-computrabajo",
