@@ -27,9 +27,9 @@ Para evitar problemas de compilación con LaTeX/fuentes locales, el formato prin
   4. Como último recurso, condensar roles antiguos (> 7 años) o certificaciones no relacionadas.
 
 ## 4. Verificación Obligatoria del PDF
-Una vez exportado el PDF (`cv/cv_<empresa>_<puesto>.pdf`), validar la capa de texto antes de enviarlo:
+Una vez exportado el PDF (`cv/cv_<empresa>_<puesto>.pdf`), validar capa de texto y extensión antes de enviarlo:
 ```bash
-python3 herramientas/verificar_pdf.py cv/cv_<empresa>_<puesto>.pdf --volcar-texto cv/cv_<empresa>_<puesto>.txt
+python3 herramientas/verificar_pdf.py cv/cv_<empresa>_<puesto>.pdf --max-paginas 2 --volcar-texto cv/cv_<empresa>_<puesto>.txt
 ```
 Confirmar que:
 - No haya errores `(cid:*)` ni caracteres de reemplazo ``.

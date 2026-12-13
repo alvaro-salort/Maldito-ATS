@@ -9,6 +9,10 @@
    - **Permitido:** Priorizar lo más relevante; usar sinónimos naturales del dominio destino.
    - **Advertir al usuario:** Unir experiencia académica y laboral dando a entender que todo fue en industria, o usar jerga de la vacante cuando la experiencia real fue adyacente. Preguntar explícitamente: *"Esta viñeta estira un poco el alcance por X. ¿La dejamos, la suavizamos o la sacamos?"*
    - **Prohibido:** Inventar herramientas, métricas o dominios no trabajados en `PERFIL.md`.
+6. **Regla Anti-Eco (Tu voz, no la del aviso):** Si quien entrevista nota sus propias frases repetidas, el texto se percibe como generado automáticamente.
+   - **Palabras clave técnicas (*Hard keywords*):** herramientas, lenguajes, certificaciones y conceptos buscables por ATS (ej. `Kubernetes`, `FastAPI`, `MLOps`, `IFRS 17`) -> **reutilizar el término exacto** del aviso si aplica con honestidad.
+   - **Palabras de voz o muletillas (*Voice words*):** expresiones informales o propias del tono del aviso (ej. *"entornos caóticos"*, *"movernos súper rápido"*, *"generar leverage"*) -> **nunca copiarlas**. Reescribir con tu propio registro profesional.
+   - **Límite de calco:** no repetir **5 o más palabras seguidas** tomadas del aviso (salvo títulos oficiales o listas de herramientas).
 
 ## 2. Fórmula Google XYZ para Viñetas de CV
 > **"Logré [X], medido por [Y], haciendo [Z]"**
