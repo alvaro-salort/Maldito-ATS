@@ -18,14 +18,18 @@ Coordina la prospección de vacantes usando las skills de portales en `.agents/s
 3. Leer `consultas-busqueda.md` para tomar las consultas por prioridad.
 
 ### Paso 1: Búsqueda en Portales
-Ejecutar búsqueda web respetando `herramientas/verificar_robots.py` según las estrategias de:
-- `busqueda-linkedin`
-- `busqueda-bumeran` (Bumeran y Zonajobs)
-- `busqueda-computrabajo`
-- `busqueda-getonbrd`
-- `busqueda-remota`
+1. **APIs públicas automáticas (primera opción):** ejecutar el buscador determinístico para Get on Board, Remotive y RemoteOK:
+   ```bash
+   python3 herramientas/buscar_ofertas.py "<rol o stack>" --dias 14 --guardar --json
+   ```
+2. **Búsqueda web complementaria:** para LinkedIn Jobs, Bumeran/Zonajobs y Computrabajo Argentina, aplicar las estrategias de:
+   - `busqueda-linkedin`
+   - `busqueda-bumeran` (Bumeran y Zonajobs)
+   - `busqueda-computrabajo`
+   - `busqueda-getonbrd`
+   - `busqueda-remota`
 
-Priorizar avisos publicados en los **últimos 14 días** y resolver siempre la URL canónica de la vacante (nunca guardar enlaces con `#fragmento` a listados genéricos).
+Respetar `herramientas/verificar_robots.py` antes de leer páginas que devuelvan 403, priorizar avisos publicados en los **últimos 14 días** y resolver siempre la URL canónica de la vacante (nunca guardar enlaces con `#fragmento`).
 
 ### Paso 2: Deduplicación y Detección de Publicación Masiva
 1. Excluir ofertas ya presentes en `empleos_vistos.json` o `registro_postulaciones.csv`.
