@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>[TU_NOMBRE] - CV</title>
+  <style>
+    @page { size: A4; margin: 1.5cm 1.8cm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #1f2937;
+      font-size: 10.5pt;
+      line-height: 1.42;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+    header { border-bottom: 1.5px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 14px; }
+    h1 { font-size: 22pt; color: #1e3a8a; margin: 0 0 4px 0; }
+    .headline { font-size: 11pt; font-weight: 600; color: #374151; margin: 0 0 6px 0; }
+    .contact { font-size: 9.5pt; color: #4b5563; }
+    .contact a { color: #1e3a8a; text-decoration: none; }
+    h2 {
+      font-size: 11.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #1e3a8a;
+      border-bottom: 1px solid #d1d5db;
+      padding-bottom: 2px;
+      margin: 14px 0 8px 0;
+    }
+    .entry { margin-bottom: 10px; break-inside: avoid; }
+    .entry-header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .entry-title { font-weight: 700; color: #111827; }
+    .entry-date { font-size: 9.5pt; color: #4b5563; white-space: nowrap; }
+    .entry-sub { font-size: 10pt; color: #374151; margin-bottom: 4px; }
+    ul { margin: 4px 0 0 18px; padding: 0; }
+    li { margin-bottom: 3px; }
+    @media print {
+      body { padding: 0; max-width: none; }
+      a { color: #1f2937; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Martín González</h1>
+    <p class="headline">Desarrollador Backend Senior | Python, Go y Cloud AWS</p>
+    <p class="contact">
+      Buenos Aires, Argentina (Remoto / Híbrido) · +54 9 11 1234-5678 · martin.gonzalez.dev@ejemplo.com ·
+      <a href="https://linkedin.com/in/martingonzalez-dev">linkedin.com/in/martingonzalez-dev</a> ·
+      <a href="https://github.com/martingonzalez-code">github.com/martingonzalez-code</a>
+    </p>
+  </header>
+
+  <section>
+    <h2>Resumen Profesional</h2>
+    <p>Desarrollador Backend Senior con más de 6 años de experiencia diseñando microservicios de alto tráfico y arquitecturas distribuidas en la nube. Especializado en Python, Go y AWS, con foco en reducción de latencia, confiabilidad y entrega continua.</p>
+  </section>
+
+  <section>
+    <h2>Experiencia Laboral</h2>
+    <div class="entry">
+      <div class="entry-header">
+        <span class="entry-title">Senior Backend Engineer — Fintech Latam</span>
+        <span class="entry-date">Mar 2022 - Presente</span>
+      </div>
+      <div class="entry-sub">Buenos Aires, Argentina (Remoto)</div>
+      <ul>
+        <li>Reduje la latencia media de APIs transaccionales en un 42% (de 780ms a 450ms) en picos de 15.000 req/s migrando servicios críticos de Python/Django a Go y Redis.</li>
+        <li>Lideré la integración de la nueva pasarela de pagos para 4 países procesando USD 3,5M mensuales con 99,95% de disponibilidad.</li>
+        <li>Automaticé el pipeline de CI/CD con GitHub Actions y Terraform en AWS ECS, acortando los despliegues de 40 a 7 minutos.</li>
+      </ul>
+    </div>
+
+    <div class="entry">
+      <div class="entry-header">
+        <span class="entry-title">Desarrollador Fullstack Semi-Senior — Tech Solutions S.A.</span>
+        <span class="entry-date">Ene 2019 - Feb 2022</span>
+      </div>
+      <div class="entry-sub">Buenos Aires, Argentina</div>
+      <ul>
+        <li>Diseñé e implementé microservicios en FastAPI y PostgreSQL para una plataforma SaaS B2B con más de 50.000 usuarios activos.</li>
+        <li>Optimicé consultas SQL e índices compuestos, bajando el uso de CPU de RDS PostgreSQL en un 35%.</li>
+        <li>Mentoreé a 4 desarrolladores junior y elevé la cobertura de pruebas automatizadas al 88%.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Habilidades Técnicas</h2>
+    <ul>
+      <li><strong>Lenguajes y Frameworks:</strong> Python (FastAPI, Django), Go, TypeScript, SQL, Bash.</li>
+      <li><strong>Bases de Datos y Caché:</strong> PostgreSQL, MySQL, Redis, MongoDB.</li>
+      <li><strong>Cloud y DevOps:</strong> AWS (ECS, Lambda, S3, RDS), Docker, Kubernetes, Terraform, GitHub Actions.</li>
+      <li><strong>Arquitectura:</strong> Microservicios, Clean Architecture, TDD, APIs REST, gRPC.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Educación</h2>
+    <div class="entry">
+      <div class="entry-header">
+        <span class="entry-title">Licenciatura en Ciencias de la Computación — Universidad de Buenos Aires (UBA)</span>
+        <span class="entry-date">2015 - 2020</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Idiomas</h2>
+    <ul>
+      <li><strong>Español:</strong> Nativo. · <strong>Inglés:</strong> B2 Profesional Avanzado.</li>
+    </ul>
+  </section>
+</body>
+</html>

@@ -12,15 +12,11 @@ htmlcov/
 
 # Archivos de datos personales y estado local
 registro_postulaciones.csv
-job_search_tracker.csv
+reporte_postulaciones.html
 datos_salarios.json
-salary_data.json
-**/buscador_empleos/empleos_vistos.json
-**/buscador_empleos/sincronizacion_notion.json
-**/buscador_empleos/*.md
-**/job_scraper/seen_jobs.json
-**/job_scraper/notion_sync.json
-**/job_scraper/*.md
+buscador_empleos/empleos_vistos.json
+investigacion_empresas/*.json
+capacitacion/reporte-*.md
 
 # Documentos personales de entrada
 documentos/cv/*
@@ -36,34 +32,16 @@ documentos/postulaciones/*
 documentos/avisos/*
 !documentos/avisos/.gitkeep
 
-documents/cv/*
-!documents/cv/.gitkeep
-documents/linkedin/*
-!documents/linkedin/.gitkeep
-documents/diplomas/*
-!documents/diplomas/.gitkeep
-documents/references/*
-!documents/references/.gitkeep
-documents/applications/*
-!documents/applications/.gitkeep
-documents/postings/*
-!documents/postings/.gitkeep
-
-# CVs y Cartas de Presentación generadas (excepto ejemplos)
+# CVs y Cartas de Presentación generadas (excepto plantillas y ejemplos)
 cv/cv_*.*
 !cv/cv_ejemplo.tex
-!cv/cv_maestro.md
-!cv/LEAME.md
-cv/main_*.*
-!cv/main_example.tex
+!cv/plantilla_cv.html
+!cv/README.md
 
 cartas_presentacion/carta_*.*
-!cartas_presentacion/carta_ejemplo.tex
-!cartas_presentacion/carta.cls
-!cartas_presentacion/LEAME.md
-cover_letters/cover_*.*
-!cover_letters/cover_example.tex
-!cover_letters/cover.cls
+!cartas_presentacion/carta_ejemplo.md
+!cartas_presentacion/plantilla_carta.html
+!cartas_presentacion/README.md
 
 # Auxiliares de compilación LaTeX
 *.aux
@@ -75,11 +53,6 @@ cover_letters/cover_*.*
 *.synctex.gz
 *.bbl
 *.blg
-
-# Node / Bun
-node_modules/
-bun.lockb
-package-lock.json
 
 # IDEs y SO
 .vscode/
