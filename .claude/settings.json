@@ -13,6 +13,10 @@
       "Bash(python3 herramientas/verificar_robots.py:*)",
       "Bash(python herramientas/guardas_seguridad.py:*)",
       "Bash(python3 herramientas/guardas_seguridad.py:*)",
+      "Bash(python herramientas/sanitizar_oferta.py:*)",
+      "Bash(python3 herramientas/sanitizar_oferta.py:*)",
+      "Bash(python herramientas/generar_reporte.py:*)",
+      "Bash(python3 herramientas/generar_reporte.py:*)",
       "Bash(pdftotext:*)"
     ]
   }

@@ -16,10 +16,12 @@ Todos los cambios notables de este proyecto se documentan en este archivo siguie
 ### Herramientas Python y Pruebas
 - Soporte real para archivos Excel (`.xlsx` / `.xlsm`) con `openpyxl` en `herramientas/convertir_excel_salarios.py`.
 - CLI completo en `herramientas/comparar_ofertas.py` (`--oferta1`, `--oferta2`, `--tipo-cambio`, `--json`, `--demo`).
+- Generador determinístico de dashboard HTML offline en `herramientas/generar_reporte.py`.
+- Sanitizador anti-inyección en `herramientas/sanitizar_oferta.py` y protección SSRF + parser RFC 9309 en `herramientas/verificar_robots.py`.
+- Conteo de páginas (`--max-paginas`, `--paginas-exactas`) en `herramientas/verificar_pdf.py` y regla Anti-Eco en `02-estilo-redaccion.md`.
 - Corregida la normalización de sufijos societarios con punto (`S.R.L.`, `S.A.S.`, `S.A.`) en `herramientas/consulta_salarios.py`.
-- Corregida la detección de caracteres Unicode rotos (`\ufffd`) en `herramientas/verificar_pdf.py`.
 - Ampliado `herramientas/validar_skills.py` para validar tanto skills como comandos, y eliminados scripts muertos (`renombrar_proyecto.py`, `control_versiones.py`).
-- Suite de 20 pruebas unitarias pasando al 100% con `pytest` y `unittest`.
+- Workflow de CI en `.github/workflows/ci.yml` ejecutando `pytest`, `validar_skills.py` y `guardas_seguridad.py`.
 
 ---
 
