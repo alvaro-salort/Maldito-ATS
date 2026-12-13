@@ -26,8 +26,12 @@ Para evitar problemas de compilación con LaTeX/fuentes locales, el formato prin
   3. Recortar viñetas de experiencia con menor relación con **esta vacante** (sin importar si pertenecen a un puesto reciente o anterior), siempre conservando las viñetas que sostienen argumentos de la carta de presentación.
   4. Como último recurso, condensar roles antiguos (> 7 años) o certificaciones no relacionadas.
 
-## 4. Verificación Obligatoria del PDF
-Una vez exportado el PDF (`cv/cv_<empresa>_<puesto>.pdf`), validar capa de texto y extensión antes de enviarlo:
+## 4. Exportación y Verificación Obligatoria del PDF
+Para generar el PDF directo desde HTML (si tenés Chrome/Chromium) y validarlo en un paso:
+```bash
+python3 herramientas/exportar_pdf.py cv/cv_<empresa>_<puesto>.html --max-paginas 2
+```
+Si exportaste manualmente desde el navegador o LaTeX:
 ```bash
 python3 herramientas/verificar_pdf.py cv/cv_<empresa>_<puesto>.pdf --max-paginas 2 --volcar-texto cv/cv_<empresa>_<puesto>.txt
 ```
