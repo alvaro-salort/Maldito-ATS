@@ -1,95 +1,70 @@
-# 🚀 Guía de Inicio Rápido: Maldito ATS
+# Guía de Inicio Rápido: Maldito ATS
 
-Esta guía te ayudará a poner en marcha **Maldito ATS** en cuestión de minutos utilizando tu entorno preferido (**OpenCode**, **Antigravity**, **Cursor**, **Claude Code** o mediante terminal).
+Esta guía te deja andando **Maldito ATS** en minutos desde **Google Antigravity**, **OpenCode**, **Claude Code** o **Cursor**.
 
 ---
 
-## 1. Requisitos Previos
+## 1. Requisitos
 
 ### Obligatorio
-- **Python 3.10 o superior**: Para las herramientas de análisis salarial, validación de PDFs y seguridad.
-- **Git**: Para clonar y versionar tu repositorio personal.
+- **Python 3.10 o superior**: para las herramientas de salarios (`.xlsx`/`.csv`), comparador de ofertas, validación PDF ATS y pruebas.
+- **Git**: para clonar el repositorio.
 
-### Opcional (Recomendado)
-- **Compilador de LaTeX** (para generar los PDFs finales de CV y carta):
-  - **Windows**: Instala [MiKTeX](https://miktex.org/) o [TeX Live](https://tug.org/texlive/).
-  - **Linux (Ubuntu/Debian)**: `sudo apt update && sudo apt install texlive-xetex texlive-luatex texlive-fonts-extra`
-  - **macOS**: `brew install --cask mactex-no-gui`
-  - *Nota*: Si no deseas instalar LaTeX localmente, puedes compilar los archivos `.tex` generados en [Overleaf](https://www.overleaf.com/) sin costo.
-- **Bun / Node.js**: Si deseas ejecutar los scrapers CLI directos de búsqueda de empleo.
+### Opcional
+- **Navegador web** (Chrome/Edge/Firefox): para abrir `cv/*.html` y `cartas_presentacion/*.html` y guardarlos como PDF (`Ctrl+P` -> Guardar como PDF, sin márgenes/encabezados extra).
+- **LaTeX / Overleaf**: solo si elegís usar la plantilla alternativa [`cv/cv_ejemplo.tex`](cv/cv_ejemplo.tex).
 
 ---
 
-## 2. Instalación y Puesta en Marcha
+## 2. Instalación
 
-1. **Clonar y entrar al directorio:**
-   ```bash
-   git clone https://github.com/alvaro-salort/Maldito-ATS.git
-   cd Maldito-ATS
-   ```
+```bash
+git clone https://github.com/alvaro-salort/Maldito-ATS.git
+cd Maldito-ATS
 
-2. **Crear entorno virtual de Python e instalar dependencias auxiliares:**
-   ```bash
-   python -m venv venv
-   # En Windows:
-   .\venv\Scripts\activate
-   # En Linux / macOS:
-   source venv/bin/activate
+python -m venv venv
+# Windows: .\venv\Scripts\activate
+# Linux/macOS: source venv/bin/activate
 
-   pip install -r requirements.txt
-   ```
+pip install -r requirements.txt
+```
 
 ---
 
-## 3. Configuración de tu Perfil
+## 3. Cómo Abrir en Tu Asistente
 
-Elige la forma más cómoda para cargar tus datos:
-
-### Opción A: Carga automática desde documentos (Recomendado)
-1. Coloca tu CV actual en `documentos/cv/` (en formato PDF o Word).
-2. Si tienes certificados o cartas de recomendación, colócalos en `documentos/titulos/` y `documentos/referencias/`.
-3. Inicia tu asistente (OpenCode / Antigravity / Cursor / Claude) y escribe:
-   ```text
-   /configuracion
-   ```
-4. El asistente leerá tus documentos y estructurará tu perfil en `CLAUDE.md` / `cv/cv_maestro.md`.
-
-### Opción B: Entrevista guiada
-Ejecuta `/configuracion` y el asistente te hará preguntas paso a paso sobre tu experiencia, tecnologías, pretensión salarial y expectativas laborales.
+- **Google Antigravity:** abrí la carpeta `Maldito-ATS` como workspace. Antigravity detecta automáticamente [`AGENTS.md`](AGENTS.md) y las skills en [`.agents/skills/`](.agents/skills/).
+- **OpenCode / Cursor / Claude Code:** abrí la raíz del repositorio y usá directamente los comandos con `/` o instrucciones en lenguaje natural.
 
 ---
 
-## 4. Flujo de Trabajo Habitual
+## 4. Configurar Tu Perfil (`PERFIL.md`)
 
-### Buscar ofertas de empleo
-Dile al asistente:
-> *"Buscá ofertas de empleo de Backend Developer en Argentina y en remoto"*
+### Opción A: Desde tus archivos existentes (Recomendado)
+1. Colocá tu CV actual en `documentos/cv/` y el PDF de LinkedIn en `documentos/linkedin/`.
+2. Ejecutá `/configuracion` en el chat.
+3. El asistente leerá tus archivos y completará [`PERFIL.md`](PERFIL.md) (fuente única de verdad).
 
-### Postularte a una vacante específica
-Pega el enlace o la descripción de la oferta y ejecuta:
-```text
-/postular https://www.linkedin.com/jobs/view/1112223344
-```
-El asistente:
-1. Evaluará si cumples los requisitos clave.
-2. Adaptará tu CV destacando logros con la fórmula XYZ.
-3. Redactará una carta de presentación concisa y personalizada.
-4. Te dará recomendaciones para la entrevista técnica.
+### Opción B: Entrevista guiada o edición directa
+Ejecutá `/configuracion` sin archivos previos para responder paso a paso, o editá [`PERFIL.md`](PERFIL.md) a mano.
 
-### Optimizar tu LinkedIn
-```text
-/linkedin
-```
-Generará sugerencias de titulares con palabras clave y una biografía atractiva para reclutadores de LATAM.
+---
 
-### Redactar mensajes para Recruiters
-```text
-/mensajes
-```
-Te dará mensajes personalizados listos para copiar y pegar en LinkedIn o enviar por email.
+## 5. Flujo Diario
 
-### Comparar ofertas laborales
-```text
-/comparar-ofertas
-```
-Compara sueldos brutos/netos en pesos argentinos vs dólares contractor, prepagas, bonos y revisiones por inflación.
+- **Buscar vacantes:** *"Buscá ofertas de Backend Python en Argentina y remoto USD"* (usa `buscador-empleos` y las skills regionales).
+- **Postularte:** `/postular <URL o texto del aviso>` -> evalúa compuertas y fit, genera CV adaptado (`cv/cv_<empresa>_<puesto>.html`), carta de 1 página (`cartas_presentacion/carta_<empresa>_<puesto>.html`) y respuestas de formulario si hace falta.
+- **Validar PDF antes de subirlo:**
+  ```bash
+  python3 herramientas/verificar_pdf.py cv/cv_empresa_puesto.pdf
+  ```
+- **Comparar dos ofertas:**
+  ```bash
+  python3 herramientas/comparar_ofertas.py --oferta1 a.json --oferta2 b.json --tipo-cambio 1250
+  ```
+- **Importar encuesta de sueldos (Sysarmy `.xlsx` o `.csv`):**
+  ```bash
+  python3 herramientas/convertir_excel_salarios.py encuesta_sysarmy.xlsx
+  python3 herramientas/consulta_salarios.py "MercadoLibre"
+  ```
+- **Ver progreso y brechas:** `/resultado`, `/reporte` y pedí un plan de capacitación (`capacitacion`) sobre tus postulaciones.
