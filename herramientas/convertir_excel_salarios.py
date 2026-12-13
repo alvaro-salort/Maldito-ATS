@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """
-Conversor de Datasets Salariales (Excel/CSV a JSON) - Maldito ATS
+Conversor de Datasets Salariales con Estadísticas (Excel/CSV a JSON) - Maldito ATS
 
-Convierte planillas de sueldos (.xlsx, .xlsm o .csv, por ejemplo exportaciones de
-la Encuesta Sysarmy / Openqube) al formato JSON usado por `consulta_salarios.py`.
+Convierte planillas de sueldos (.xlsx, .xlsm o .csv, por ejemplo encuestas
+Sysarmy / Openqube) calculando percentiles P25, Mediana (P50), P75 y cantidad
+de muestras por empresa y puesto.
 
 Uso:
-    python3 herramientas/convertir_excel_salarios.py archivo_sueldos.xlsx --salida datos_salarios.json
+    python3 herramientas/convertir_excel_salarios.py encuesta_sysarmy.xlsx
 """
 
 import argparse
 import csv
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -28,44 +30,112 @@ def _primer_valor(fila: dict, claves: tuple[str, ...], defecto: str = "") -> str
     return defecto
 
 
-def _agregar_fila(datos_resultado: dict, fila: dict):
+def parsear_monto(valor: object) -> float | None:
+    """Convierte montos con separadores AR (`4.500.000` o `4.500.000,50`) o US a float."""
+    if valor is None or isinstance(valor, bool):
+        return None
+    if isinstance(valor, (int, float)):
+        num = float(valor)
+        return num if num > 0 else None
+
+    texto = re.sub(r"[^\d.,]", "", str(valor).strip())
+    if not texto:
+        return None
+
+    # Caso típico argentino: `4.500.000` o `4.500.000,50`
+    if "." in texto and "," in texto:
+        if texto.rfind(",") > texto.rfind("."):
+            texto = texto.replace(".", "").replace(",", ".")
+        else:
+            texto = texto.replace(",", "")
+    elif texto.count(".") > 1 or (texto.count(".") == 1 and len(texto.split(".")[1]) == 3):
+        texto = texto.replace(".", "")
+    elif "," in texto:
+        if len(texto.split(",")[-1]) == 3 and texto.count(",") >= 1:
+            texto = texto.replace(",", "")
+        else:
+            texto = texto.replace(",", ".")
+
+    try:
+        num = float(texto)
+        return num if num > 0 else None
+    except ValueError:
+        return None
+
+
+def _percentil(ordenados: list[float], p: float) -> float:
+    """Calcula percentil por interpolación lineal simple (p en 0..100)."""
+    if len(ordenados) == 1:
+        return round(ordenados[0], 2)
+    pos = (len(ordenados) - 1) * (p / 100.0)
+    bajo = int(pos)
+    alto = min(bajo + 1, len(ordenados) - 1)
+    frac = pos - bajo
+    return round(ordenados[bajo] + (ordenados[alto] - ordenados[bajo]) * frac, 2)
+
+
+def _registrar_muestra(acumulado: dict, fila: dict):
     empresa = _primer_valor(
         fila, ("empresa", "company", "organizacion", "empleador"), defecto="General"
     )
     rol = _primer_valor(
         fila, ("puesto", "role", "rol", "seniority", "cargo"), defecto="General"
     )
-    salario = _primer_valor(
+    salario_raw = _primer_valor(
         fila,
         ("salario", "sueldo_neto", "sueldo_bruto", "sueldo", "salary", "compensacion"),
-        defecto="0",
+        defecto="",
     )
     ciudad = _primer_valor(fila, ("ciudad", "city", "provincia", "ubicacion"), defecto="")
 
-    empresas = datos_resultado["empresas"]
-    if empresa not in empresas:
-        empresas[empresa] = {"roles": {}}
-    empresas[empresa]["roles"][rol] = salario
-    if ciudad:
-        ciudades = empresas[empresa].setdefault("ciudades", [])
-        if ciudad not in ciudades:
-            ciudades.append(ciudad)
+    entry = acumulado.setdefault(empresa, {"roles": {}, "ciudades": []})
+    slot = entry["roles"].setdefault(rol, {"montos": [], "textos": []})
+    monto = parsear_monto(salario_raw)
+    if monto is not None:
+        slot["montos"].append(monto)
+    elif salario_raw:
+        slot["textos"].append(salario_raw)
+
+    if ciudad and ciudad not in entry["ciudades"]:
+        entry["ciudades"].append(ciudad)
+
+
+def _consolidar_estadisticas(fuente: str, acumulado: dict) -> dict:
+    empresas: dict[str, dict] = {}
+    for empresa, info in acumulado.items():
+        roles_out: dict[str, object] = {}
+        for rol, slot in info["roles"].items():
+            montos = sorted(slot["montos"])
+            if montos:
+                roles_out[rol] = {
+                    "p25": _percentil(montos, 25),
+                    "mediana_p50": _percentil(montos, 50),
+                    "p75": _percentil(montos, 75),
+                    "muestras": len(montos),
+                }
+            elif slot["textos"]:
+                roles_out[rol] = slot["textos"][-1]
+            else:
+                roles_out[rol] = "0"
+
+        emp_obj: dict[str, object] = {"roles": roles_out}
+        if info["ciudades"]:
+            emp_obj["ciudades"] = info["ciudades"]
+        empresas[empresa] = emp_obj
+
+    return {"fuente": fuente, "empresas": empresas}
 
 
 def procesar_csv_o_excel(ruta_archivo: Path) -> dict:
-    """Lee y estructura datos salariales desde CSV o Excel (.xlsx / .xlsm)."""
-    datos_resultado = {
-        "fuente": ruta_archivo.name,
-        "empresas": {},
-    }
-
+    """Lee planilla CSV o Excel (.xlsx/.xlsm) y agrupa percentiles por empresa y puesto."""
+    acumulado: dict = {}
     sufijo = ruta_archivo.suffix.lower()
+
     if sufijo == ".csv":
         with open(ruta_archivo, mode="r", encoding="utf-8", errors="ignore", newline="") as f:
-            lector = csv.DictReader(f)
-            for fila in lector:
-                _agregar_fila(datos_resultado, fila)
-        return datos_resultado
+            for fila in csv.DictReader(f):
+                _registrar_muestra(acumulado, fila)
+        return _consolidar_estadisticas(ruta_archivo.name, acumulado)
 
     if sufijo in {".xlsx", ".xlsm"}:
         try:
@@ -85,15 +155,14 @@ def procesar_csv_o_excel(ruta_archivo: Path) -> dict:
                     encabezados = [str(v).strip() if v is not None else "" for v in valores]
                     break
             if not encabezados:
-                return datos_resultado
+                return {"fuente": ruta_archivo.name, "empresas": {}}
             for valores in filas:
                 if not valores or not any(v is not None and str(v).strip() != "" for v in valores):
                     continue
-                fila_dict = dict(zip(encabezados, valores))
-                _agregar_fila(datos_resultado, fila_dict)
+                _registrar_muestra(acumulado, dict(zip(encabezados, valores)))
         finally:
             wb.close()
-        return datos_resultado
+        return _consolidar_estadisticas(ruta_archivo.name, acumulado)
 
     raise ValueError(f"Formato no soportado '{ruta_archivo.suffix}'. Usá .csv, .xlsx o .xlsm.")
 
