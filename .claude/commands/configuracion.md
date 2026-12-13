@@ -1,26 +1,20 @@
-# /configuracion - Asistente de Configuración de Perfil (Onboarding)
+# /configuracion - Configuración Inicial de Perfil (Onboarding)
 
-Este comando guía al usuario en la configuración inicial de su perfil profesional.
+Guía al usuario para completar la única fuente de verdad del candidato: [PERFIL.md](../../PERFIL.md).
 
-## Flujo de Configuración
+## Caminos de Inicio
 
-El asistente ofrece 3 caminos de inicio:
+### Camino A: Carga desde `documentos/` (Recomendado)
+1. Escanear `documentos/cv/`, `documentos/linkedin/`, `documentos/titulos/` y `documentos/referencias/`.
+2. Extraer educación, experiencia, logros medibles, stack, certificaciones e idiomas.
+3. Completar [PERFIL.md](../../PERFIL.md) y personalizar las consultas base en [.agents/skills/buscador-empleos/consultas-busqueda.md](../../.agents/skills/buscador-empleos/consultas-busqueda.md).
+4. Si faltan datos salariales o modalidades (Relación de Dependencia ARS, Contractor USD, Monotributo), preguntarlos al final.
 
-### Camino A: Carga desde la carpeta `documentos/` (Recomendado)
-1. Escanea las subcarpetas `documentos/cv/`, `documentos/linkedin/`, `documentos/titulos/`, `documentos/referencias/`.
-2. Lee y extrae información sobre educación, experiencia, stack técnico y certificaciones.
-3. Genera automáticamente `CLAUDE.md`, `01-perfil-candidato.md` y `cv/cv_maestro.md`.
-
-### Camino B: Importación de un CV individual
-1. El usuario pega o adjunta su CV actual.
-2. El asistente extrae los datos y formula preguntas breves sobre expectativas salariales y modalidades de contratación deseadas.
+### Camino B: Importación de CV pegado en chat
+1. Extraer los datos del texto adjunto.
+2. Preguntar pretensiones salariales ARS/USD, idiomas y restricciones de modalidad.
+3. Escribir [PERFIL.md](../../PERFIL.md).
 
 ### Camino C: Entrevista guiada paso a paso
-1. El asistente hace preguntas estructuradas sección por sección:
-   - Datos personales y ubicación.
-   - Puestos deseados y nivel de seniority.
-   - Modalidad de trabajo (Relación de Dependencia / Contractor USD / Monotributo).
-   - Pretensión salarial en ARS y/o USD.
-   - Historial de empresas y logros más relevantes.
-   - Stack tecnológico y herramientas.
-   - Idiomas y nivel de fluidez.
+1. Preguntar sección por sección: identidad y ubicación, puestos deseados y seniority, modalidad y pretensión ARS/USD, experiencia laboral con métricas (fórmula XYZ), stack técnico, idiomas e innegociables.
+2. Guardar todo en [PERFIL.md](../../PERFIL.md).

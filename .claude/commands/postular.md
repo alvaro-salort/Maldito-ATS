@@ -1,13 +1,13 @@
-# /postular - Flujo Integral de Postulación a Empleo
+# /postular - Flujo Integral de Postulación
 
-Analiza una vacante de empleo, evalúa la compatibilidad con el perfil, redacta un CV adaptado en LaTeX con la **Fórmula Google XYZ** y genera una carta de presentación de 1 página.
+Ejecuta la skill [.agents/skills/asistente-postulaciones/SKILL.md](../../.agents/skills/asistente-postulaciones/SKILL.md) usando [PERFIL.md](../../PERFIL.md).
 
 ## Parámetros
-- URL de la vacante (ej. enlace de LinkedIn, Bumeran, Get on Board, Computrabajo) o texto completo de la oferta.
+- URL de la vacante o texto completo de la oferta.
 
-## Pasos de Ejecución
-1. **Extracción y Evaluación**: Extraer requisitos clave, verificar compuertas de idioma y ubicación, y calcular puntuación de compatibilidad (Fit Score 0-100).
-2. **Generación de CV**: Crear `cv/cv_<empresa>_<puesto>.tex` adaptando viñetas con logros y palabras clave.
-3. **Generación de Carta**: Crear `cartas_presentacion/carta_<empresa>_<puesto>.tex` con mensaje persuasivo.
-4. **Verificación de PDF y ATS**: Compilar y validar que no haya desbordes y que la capa de texto sea limpia.
-5. **Preparación de Entrevista**: Generar puntos clave para la entrevista técnica.
+## Pasos
+1. **Lectura y Evaluación:** Obtener el aviso (`08-investigacion-web.md`), aplicar compuertas de modalidad/idioma y calcular Fit Score (`03-evaluacion-ofertas.md`). Consultar `herramientas/consulta_salarios.py` si hay dataset.
+2. **CV Adaptado:** Generar `cv/cv_<empresa>_<puesto>.html` (imprimible a PDF sin LaTeX pesado) o `.tex` opcional, respetando extensión exacta de 1–2 páginas y fechas con guion ASCII `-`.
+3. **Carta y Formularios:** Redactar `cartas_presentacion/carta_<empresa>_<puesto>.html` (1 página, hechos verificados de la empresa) y, si aplica, `documentos/postulaciones/<empresa>_<puesto>_formulario.txt`.
+4. **Verificación ATS:** Si se exportó PDF, ejecutar `python3 herramientas/verificar_pdf.py cv/cv_<empresa>_<puesto>.pdf`.
+5. **Registro y Entrevista:** Registrar en `registro_postulaciones.csv` (`/resultado`) y resumir puntos clave para entrevista.

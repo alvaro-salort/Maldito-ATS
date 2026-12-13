@@ -1,9 +1,9 @@
-# /linkedin - Auditoría y Optimización de Perfil de LinkedIn
+# /linkedin - Auditoría y Optimización de LinkedIn
 
-Analiza el perfil de LinkedIn actual del usuario y genera propuestas de mejora para aumentar la visibilidad ante reclutadores de Argentina y el exterior.
+Audita el perfil actual de LinkedIn y genera mejoras usando [.agents/skills/optimizador-linkedin/SKILL.md](../../.agents/skills/optimizador-linkedin/SKILL.md) y [PERFIL.md](../../PERFIL.md).
 
-## Salidas Generadas
-1. **3 variantes de Titular Profesional** optimizados con palabras clave de alto impacto.
-2. **Propuesta para la sección 'Acerca de'** estructurada con propuesta de valor, logros numéricos y CTA.
-3. **Optimización de experiencias laborales** destacando impacto.
-4. **Lista de palabras clave (Keywords)** recomendadas para los filtros de búsqueda de RRHH.
+## Salidas
+1. **3 variantes de Titular Profesional** optimizados con palabras clave de búsqueda.
+2. **Sección *Acerca de*** estructurada (propuesta de valor, logros medibles y llamado a la acción).
+3. **Viñetas de experiencia** reescritas con fórmula Google XYZ.
+4. **Lista de palabras clave** prioritarias para filtros de LinkedIn Recruiter.

@@ -1,10 +1,10 @@
-# /mensajes - Generador de Mensajes de Contacto y Networking
+# /mensajes - Generador de Mensajes de Networking
 
-Genera mensajes directos, notas de conexión y correos profesionales listos para enviar a reclutadores, líderes técnicos y entrevistadores.
+Genera mensajes listos para enviar aplicando [.agents/skills/mensajes-networking/SKILL.md](../../.agents/skills/mensajes-networking/SKILL.md), [plantillas/](../../plantillas/) y [PERFIL.md](../../PERFIL.md).
 
 ## Casos de Uso
-1. **Conexión en LinkedIn**: Mensaje breve para invitar a conectar a un recruiter o headhunter.
-2. **Contacto post-postulación**: Mensaje al recruiter avisando que te postulaste a una vacante concreta.
-3. **Contacto directo a Hiring Manager**: Propuesta de valor directa para líderes de equipo o founders.
-4. **Nota de agradecimiento (Thank You Note)**: Correo post-entrevista reafirmando interés y valor.
-5. **Seguimiento (Follow-up)**: Mensaje educado tras 7 a 10 días de silencio.
+1. **Conexión en LinkedIn** a recruiter o headhunter (< 300 caracteres).
+2. **Mensaje directo tras postularse** destacando el aporte clave.
+3. **Contacto directo a Hiring Manager / Líder Técnico**.
+4. **Agradecimiento post-entrevista** (2–3 oraciones directas).
+5. **Seguimiento (Follow-up)** tras 7–10 días hábiles sin respuesta.
