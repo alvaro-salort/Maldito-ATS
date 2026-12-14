@@ -1,7 +1,11 @@
+import io
+import urllib.error
+import urllib.request
 import unittest
 from unittest.mock import patch
 
 from herramientas.verificar_robots import (
+    RedirectSeguroHandler,
     es_host_publico,
     evaluar_reglas_robots,
     verificar_acceso,
@@ -32,6 +36,18 @@ class TestVerificarRobotsSeguridad(unittest.TestCase):
     def test_dns_que_resuelve_a_ip_privada_bloqueado(self):
         with patch("socket.getaddrinfo", return_value=[(2, 1, 6, "", ("10.1.2.3", 0))]):
             self.assertFalse(es_host_publico("intranet.ejemplo.com"))
+
+    def test_redireccion_a_ip_privada_bloqueada(self):
+        handler = RedirectSeguroHandler()
+        req = urllib.request.Request("https://ejemplo.com/robots.txt")
+        with self.assertRaises(ValueError):
+            handler.redirect_request(
+                req, io.BytesIO(), 302, "Found", {}, "http://127.0.0.1:8080/admin"
+            )
+        with self.assertRaises(ValueError):
+            handler.redirect_request(
+                req, io.BytesIO(), 301, "Moved", {}, "file:///etc/passwd"
+            )
 
     def test_robots_con_lineas_en_blanco_y_longest_match(self):
         robots_txt = """

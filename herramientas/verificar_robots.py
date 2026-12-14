@@ -2,12 +2,9 @@
 """
 Verificador Ético de Robots.txt y Guardián Anti-SSRF - Maldito ATS
 
-Verifica que las URLs externas sean públicas (sin SSRF a IPs privadas/loopback)
-y que `robots.txt` permita el acceso usando un parser estricto RFC-compliant
-(maneja líneas en blanco y aplica longest-match con desempate conservador).
-
-Uso:
-    python3 herramientas/verificar_robots.py https://ejemplo.com/empleos
+Verifica que las URLs externas sean públicas (incluyendo cada salto HTTP de
+redirección), limita el tamaño de descarga de `robots.txt` (512 KiB) y evalúa
+reglas con parser estricto RFC 9309 (tolera líneas en blanco y usa longest-match).
 """
 
 import argparse
@@ -17,6 +14,9 @@ import sys
 import urllib.error
 import urllib.request
 from urllib.parse import urlparse
+
+MAX_ROBOTS_BYTES = 512 * 1024  # 512 KiB según RFC 9309
+MAX_REDIRECCIONES = 5
 
 
 def es_host_publico(hostname: str) -> bool:
@@ -49,16 +49,59 @@ def es_host_publico(hostname: str) -> bool:
             ip = ipaddress.ip_address(ip_str)
         except ValueError:
             return False
-        if not ip.is_global or ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
+        if (
+            not ip.is_global
+            or ip.is_private
+            or ip.is_loopback
+            or ip.is_link_local
+            or ip.is_reserved
+            or ip.is_multicast
+        ):
             return False
     return True
+
+
+def validar_url_publica(url: str) -> tuple[str, str, str]:
+    """Valida esquema http/https y host público. Devuelve (scheme, netloc, hostname)."""
+    parsed = urlparse(url)
+    scheme = parsed.scheme.lower()
+    if scheme not in ("http", "https") or not parsed.netloc or not parsed.hostname:
+        raise ValueError(f"Esquema o URL no permitida/inválida: {url}")
+    if not es_host_publico(parsed.hostname):
+        raise ValueError(f"Host privado, local o no resoluble bloqueado por seguridad: {parsed.hostname}")
+    return scheme, parsed.netloc, parsed.hostname
+
+
+class RedirectSeguroHandler(urllib.request.HTTPRedirectHandler):
+    """Valida cada salto de redirección HTTP contra la política SSRF antes de conectar."""
+
+    def __init__(self, max_redirecciones: int = MAX_REDIRECCIONES):
+        super().__init__()
+        self.max_redirecciones = max_redirecciones
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        saltos = getattr(req, "_saltos_ssrf", 0) + 1
+        if saltos > self.max_redirecciones:
+            raise urllib.error.HTTPError(newurl, code, "Demasiadas redirecciones", headers, fp)
+        validar_url_publica(newurl)
+        nueva_req = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if nueva_req is not None:
+            nueva_req._saltos_ssrf = saltos
+        return nueva_req
+
+
+def abrir_url_segura(req: urllib.request.Request, timeout: int = 8):
+    """Abre una URL validando el destino inicial y cada redirección HTTP."""
+    validar_url_publica(req.full_url)
+    opener = urllib.request.build_opener(RedirectSeguroHandler())
+    return opener.open(req, timeout=timeout)
 
 
 def evaluar_reglas_robots(contenido_robots: str, ruta: str, user_agent: str = "MalditoATSBot") -> bool:
     """
     Evalúa `robots.txt` con semántica RFC 9309:
     - Tolera líneas en blanco dentro de un grupo User-agent.
-    - Selecciona los grupos más específicos que coincidan con `user_agent` o `*`.
+    - Selecciona los grupos que coincidan con `user_agent` o `*`.
     - Usa coincidencia por prefijo más largo; en empate gana Disallow.
     """
     ua_lower = user_agent.lower()
@@ -89,7 +132,6 @@ def evaluar_reglas_robots(contenido_robots: str, ruta: str, user_agent: str = "M
     if agentes_actuales:
         grupos.append((agentes_actuales, reglas_actuales))
 
-    # Evaluar grupos aplicables (exactos/prefijo sobre el UA y '*')
     reglas_aplicables: list[tuple[str, str]] = []
     for agentes, reglas in grupos:
         if any(ag == "*" or ag in ua_lower for ag in agentes):
@@ -99,12 +141,9 @@ def evaluar_reglas_robots(contenido_robots: str, ruta: str, user_agent: str = "M
     permitido = True
     for directiva, patron in reglas_aplicables:
         if patron == "":
-            # `Disallow:` vacío en RFC permite todo y no compite como bloqueo
             continue
-        # Coincidencia simple por prefijo literal (soporta '*' básico)
         prefijo = patron.split("*", 1)[0].rstrip("$")
-        coincide = ruta.startswith(prefijo)
-        if coincide:
+        if ruta.startswith(prefijo):
             longitud = len(patron)
             if longitud > mejor_len:
                 mejor_len = longitud
@@ -116,28 +155,23 @@ def evaluar_reglas_robots(contenido_robots: str, ruta: str, user_agent: str = "M
 
 
 def verificar_acceso(url: str, user_agent: str = "MalditoATSBot") -> bool:
-    """Verifica esquema, host público y política de robots.txt para la URL."""
+    """Verifica esquema, host público, saltos de redirección y política robots.txt."""
+    try:
+        scheme, netloc, _ = validar_url_publica(url)
+    except ValueError as err:
+        print(f"Error: {err}", file=sys.stderr)
+        return False
+
     parsed = urlparse(url)
-    if parsed.scheme.lower() not in ("http", "https") or not parsed.netloc or not parsed.hostname:
-        print(f"Error: Esquema o URL no permitida/inválida: {url}", file=sys.stderr)
-        return False
-
-    if not es_host_publico(parsed.hostname):
-        print(f"Error: Host privado, local o no resoluble bloqueado por seguridad: {parsed.hostname}", file=sys.stderr)
-        return False
-
-    url_robots = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
+    url_robots = f"{scheme}://{netloc}/robots.txt"
     ruta = parsed.path or "/"
     if parsed.query:
         ruta = f"{ruta}?{parsed.query}"
 
-    req = urllib.request.Request(
-        url_robots,
-        headers={"User-Agent": user_agent},
-    )
+    req = urllib.request.Request(url_robots, headers={"User-Agent": user_agent})
     try:
-        with urllib.request.urlopen(req, timeout=8) as resp:
-            cuerpo = resp.read().decode("utf-8", errors="replace")
+        with abrir_url_segura(req, timeout=8) as resp:
+            cuerpo = resp.read(MAX_ROBOTS_BYTES).decode("utf-8", errors="replace")
             return evaluar_reglas_robots(cuerpo, ruta, user_agent=user_agent)
     except urllib.error.HTTPError as err:
         if err.code == 404:

@@ -24,20 +24,15 @@ RAIZ = Path(__file__).resolve().parent.parent
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
-from herramientas.verificar_robots import es_host_publico  # noqa: E402
+from herramientas.verificar_robots import abrir_url_segura  # noqa: E402
 
 VISTOS_DEFECTO = RAIZ / "buscador_empleos" / "empleos_vistos.json"
 TRACKER_DEFECTO = RAIZ / "registro_postulaciones.csv"
 PORTALES_SOPORTADOS = ("getonbrd", "remotive", "remoteok")
+MAX_API_BYTES = 5 * 1024 * 1024
 
 
 def _fetch_json(url: str, timeout: int = 12) -> object:
-    parsed = urllib.parse.urlparse(url)
-    if parsed.scheme.lower() not in {"http", "https"} or not parsed.hostname:
-        raise ValueError(f"URL inválida: {url}")
-    if not es_host_publico(parsed.hostname):
-        raise ValueError(f"Host bloqueado por política SSRF: {parsed.hostname}")
-
     req = urllib.request.Request(
         url,
         headers={
@@ -45,8 +40,11 @@ def _fetch_json(url: str, timeout: int = 12) -> object:
             "Accept": "application/json",
         },
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8", errors="replace"))
+    with abrir_url_segura(req, timeout=timeout) as resp:
+        crudo = resp.read(MAX_API_BYTES + 1)
+        if len(crudo) > MAX_API_BYTES:
+            raise ValueError(f"Respuesta JSON excede el límite de {MAX_API_BYTES} bytes")
+        return json.loads(crudo.decode("utf-8", errors="replace"))
 
 
 def _parsear_fecha(valor: object) -> datetime.date | None:

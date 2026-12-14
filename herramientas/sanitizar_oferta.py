@@ -24,16 +24,30 @@ TAGS_NO_TEXTO = {"script", "style", "noscript", "svg", "template"}
 TAGS_BLOQUE = {"p", "div", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "section", "article", "br"}
 TAGS_SIN_CIERRE = {"br", "hr", "img", "input", "meta", "link"}
 
+RE_COMENTARIO_CSS = re.compile(r"/\*.*?\*/", flags=re.DOTALL)
 RE_STYLE_OCULTO = re.compile(
     r"""(?ix)
     display\s*:\s*none
     |visibility\s*:\s*hidden
     |opacity\s*:\s*0(?:\.0+)?\s*(?:;|$)
-    |font-size\s*:\s*0(?:px|pt|em|rem|%)?
+    |font-size\s*:\s*(?:0(?:\.0+)?|1)\s*(?:px|pt|em|rem|%)?
     |color\s*:\s*transparent
-    |text-indent\s*:\s*-\d{3,}px
+    |text-indent\s*:\s*-\d{3,}(?:px|em|rem)
+    |clip\s*:\s*rect\(\s*0
+    |clip-path\s*:\s*inset\(
+    |(?:left|top)\s*:\s*-\d{3,}(?:px|em|rem)
     """
 )
+RE_ZERO_BOX = re.compile(
+    r"(?is)(?:width|height)\s*:\s*0(?:px|pt|em|rem|%)?\b.*overflow\s*:\s*hidden|overflow\s*:\s*hidden.*(?:width|height)\s*:\s*0(?:px|pt|em|rem|%)?\b"
+)
+
+
+def _estilo_es_oculto(style_raw: str) -> bool:
+    if not style_raw:
+        return False
+    limpio = RE_COMENTARIO_CSS.sub("", html.unescape(style_raw))
+    return bool(RE_STYLE_OCULTO.search(limpio) or RE_ZERO_BOX.search(limpio))
 
 RE_TAG_UNICODE = re.compile(r"[\U000E0000-\U000E007F]+")
 RE_INVISIBLES = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\u00ad]")
@@ -95,7 +109,7 @@ class _ExtractorSeguroHTML(HTMLParser):
         es_oculto = (
             "hidden" in attr_map
             or attr_map.get("aria-hidden", "").strip().lower() == "true"
-            or bool(RE_STYLE_OCULTO.search(attr_map.get("style", "")))
+            or _estilo_es_oculto(attr_map.get("style", ""))
         )
         if es_oculto and not self._en_oculto() and not self._en_no_texto():
             self.bloques_ocultos += 1
