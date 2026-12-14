@@ -11,7 +11,7 @@ class TestAuditarDocumento(unittest.TestCase):
             base = Path(tmp)
             perfil = base / "PERFIL.md"
             perfil.write_text(
-                "# Perfil de Juan Pérez\nStack: Python, FastAPI, PostgreSQL, Docker.\n",
+                "# Perfil de Juan Pérez\nStack: Python, FastAPI, Postgres, Docker, Go.\n",
                 encoding="utf-8",
             )
             aviso = base / "aviso.txt"
@@ -24,7 +24,7 @@ class TestAuditarDocumento(unittest.TestCase):
                 """<html><body>
                 <p>2021–2024 Backend Engineer</p>
                 <p>Apasionado por generar sinergias en un entorno dinámico.</p>
-                <p>Capaz de escalar microservicios de alto rendimiento en proyectos Kubernetes y Rust.</p>
+                <p>Capaz de escalar microservicios de alto rendimiento en proyectos PostgreSQL, Golang y Rust.</p>
                 </body></html>""",
                 encoding="utf-8",
             )
@@ -34,8 +34,31 @@ class TestAuditarDocumento(unittest.TestCase):
             det = res["detalle"]
             self.assertEqual(len(det["fechas_no_ascii"]), 1)
             self.assertGreater(len(det["ecos_aviso"]), 0)
+            self.assertGreater(len(res["advertencias"]), 0)
             self.assertGreaterEqual(len(det["frases_artificiales"]), 2)
-            self.assertEqual(sorted(det["tecnologias_sin_respaldo"]), ["kubernetes", "rust"])
+            # PostgreSQL y Golang deben quedar respaldados por Postgres y Go en PERFIL.md
+            self.assertEqual(det["tecnologias_sin_respaldo"], ["rust"])
+
+    def test_no_cruza_limites_de_vinietas_para_ecos(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            perfil = base / "PERFIL.md"
+            perfil.write_text("# Perfil de Ana Gómez\nPython, PostgreSQL, Docker.\n", encoding="utf-8")
+            aviso = base / "aviso.txt"
+            aviso.write_text("Necesitamos experiencia en sistemas distribuidos en la nube.", encoding="utf-8")
+            cv = base / "cv.html"
+            cv.write_text(
+                """<html><body>
+                <ul>
+                  <li>2022 - Presente: experiencia en sistemas</li>
+                  <li>distribuidos en la nube con Python</li>
+                </ul>
+                </body></html>""",
+                encoding="utf-8",
+            )
+            res = auditar_documento(cv, ruta_perfil=perfil, ruta_aviso=aviso)
+            self.assertEqual(res["detalle"]["ecos_aviso"], [])
+            self.assertTrue(res["aprobado"])
 
     def test_documento_limpio_aprueba(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -9,7 +9,7 @@
 6. **Regla Anti-Eco (Tu voz, no la del aviso):**
    - **Palabras clave técnicas (*Hard keywords*):** herramientas, lenguajes, certificaciones y conceptos buscables por ATS (ej. `Kubernetes`, `FastAPI`, `MLOps`) -> **reutilizar el término exacto** del aviso si aplica con honestidad.
    - **Palabras de voz o muletillas (*Voice words*):** expresiones informales o propias del tono del aviso (ej. *"entornos caóticos"*, *"generar leverage"*) -> **nunca copiarlas**. Reescribir con tu propio registro profesional.
-   - **Límite de calco:** no repetir **5 o más palabras seguidas** tomadas del aviso (salvo títulos oficiales o listas de herramientas).
+   - **Límite de calco:** evitar repetir **6 o más palabras seguidas** dentro de una misma oración o viñeta tomadas del aviso (salvo títulos oficiales o listas de herramientas).
 
 ---
 
